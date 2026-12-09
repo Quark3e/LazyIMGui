@@ -45,7 +45,7 @@ GUINC::lazyimgui::~lazyimgui() {
     al_destroy_display(__display);
 
     __running = false;
-    if(callback_func__running_exit) callback_func__running_exit();
+    if(callbackFunc_exit) callbackFunc_exit();
 }
 
 bool GUINC::lazyimgui::init() {
@@ -90,7 +90,7 @@ void GUINC::lazyimgui::newFrame() {
         ImGui_ImplAllegro5_ProcessEvent(&al_event);
         if(al_event.type == ALLEGRO_EVENT_DISPLAY_CLOSE) {
             __running = false;
-            if(callback_func__running_exit) callback_func__running_exit();
+            if(callbackFunc_exit) callbackFunc_exit();
             return;
         }
         if(al_event.type == ALLEGRO_EVENT_DISPLAY_RESIZE) {
@@ -98,15 +98,16 @@ void GUINC::lazyimgui::newFrame() {
             al_acknowledge_resize(__display);
             ImGui_ImplAllegro5_CreateDeviceObjects();
             win_dim = ImVec2(al_get_display_width(__display), al_get_display_height(__display));
+            if(callbackFunc_resize) callbackFunc_resize(win_dim);
         }
     }
 
     ImGui_ImplAllegro5_NewFrame();
     ImGui::NewFrame();
 
-    ImGui::SetNextWindowSizeConstraints(win_dim, win_dim);
-    ImGui::Begin("Main", NULL, winFlags_main);
-    ImGui::SetWindowPos(ImVec2(0, 0));
+    // ImGui::SetNextWindowSizeConstraints(win_dim, win_dim);
+    // ImGui::Begin("Main", NULL, winFlags_main);
+    // ImGui::SetWindowPos(ImVec2(0, 0));
 
     __running = true;
     __frameStarted = true;
@@ -118,11 +119,11 @@ void GUINC::lazyimgui::endFrame() {
 
     ImGuiIO io = ImGui::GetIO();
     
-    ImGui::SetCursorPos(ImVec2(10, win_dim[1]-25-ImGui::GetTextLineHeightWithSpacing()*1));
-    ImGui::Text("Mouse pos: x:%3.1f y:%3.1f", io.MousePos.x, io.MousePos.y);
-    ImGui::SetCursorPosX(10);
-    ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f/io.Framerate, io.Framerate);
-    ImGui::End();
+    // ImGui::SetCursorPos(ImVec2(10, win_dim[1]-25-ImGui::GetTextLineHeightWithSpacing()*1));
+    // ImGui::Text("Mouse pos: x:%3.1f y:%3.1f", io.MousePos.x, io.MousePos.y);
+    // ImGui::SetCursorPosX(10);
+    // ImGui::Text("Application average %.3f ms/frame (%.1f FPS)", 1000.0f/io.Framerate, io.Framerate);
+    // ImGui::End();
 
     ImGui::Render();
     al_clear_to_color(al_map_rgba_f(clear_color.x*clear_color.w, clear_color.y*clear_color.w, clear_color.z*clear_color.w, clear_color.w));
@@ -145,6 +146,6 @@ ImDrawList* GUINC::lazyimgui::draw() {
 }
 
 void GUINC::lazyimgui::exit() {
-    if(callback_func__running_exit) callback_func__running_exit();
+    if(callbackFunc_exit) callbackFunc_exit();
     __running = false;
 }

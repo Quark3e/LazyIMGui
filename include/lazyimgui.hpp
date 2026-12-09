@@ -40,7 +40,12 @@ namespace GUINC {
     }
 
     inline ImVec2 win_dim{DEFAULT_WIN_WIDTH, DEFAULT_WIN_HEIGHT};
+    inline ImVec2 win_dim_minimum{480, 640};
 
+    
+    using uDefType_callbackFunc_resize = std::function<void(ImVec2)>;
+
+    using uDefType_callbackFunc_exit = std::function<void()>;
 
     class lazyimgui {
     private:
@@ -50,6 +55,7 @@ namespace GUINC {
         bool __frameStarted = false;
         bool __init = false;
         bool __running = false;
+
     public:
         // lazyimgui() = default;
         ImGuiWindowFlags winFlags_main = 
@@ -76,7 +82,9 @@ namespace GUINC {
 
         void exit();
 
-        void (*callback_func__running_exit)(void) = nullptr;
+        uDefType_callbackFunc_resize callbackFunc_resize;
+        uDefType_callbackFunc_exit callbackFunc_exit;
+
         ImVec4 clear_color = ImVec4(0.20f, 0.20f, 0.2f, 0.88f);
     };
     

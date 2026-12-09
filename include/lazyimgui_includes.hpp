@@ -11,6 +11,7 @@
 
 #include <iostream>
 
+#include <functional>
 
 
 #endif // HPP__LIB_INCLUDES_lazyimgui
