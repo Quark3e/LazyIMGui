@@ -61,7 +61,7 @@ bool GUINC::lazyimgui::init() {
     al_set_new_display_flags(ALLEGRO_RESIZABLE);
     
     this->__display = al_create_display(win_dim.x, win_dim.y);
-    al_set_window_title(this->__display, "lazyimgui window");
+    al_set_window_title(this->__display, window_label.c_str());
     this->__queue = al_create_event_queue();
     al_register_event_source(__queue, al_get_display_event_source(__display));
     al_register_event_source(__queue, al_get_keyboard_event_source());
@@ -80,7 +80,7 @@ bool GUINC::lazyimgui::init() {
 }
 
 
-void GUINC::lazyimgui::newFrame() {
+int GUINC::lazyimgui::newFrame() {
     if(!__init)         throw std::runtime_error("ERROR: newFrame called when library hasn't been initialised.");
     if(__frameStarted)  throw std::runtime_error("ERROR: a frame hasn't been called to end before trying to set a new frame.");
     if(!__running)      throw std::runtime_error("ERROR: the library is not running before newFrame is called. Likely the window has been closed.");
@@ -91,7 +91,7 @@ void GUINC::lazyimgui::newFrame() {
         if(al_event.type == ALLEGRO_EVENT_DISPLAY_CLOSE) {
             __running = false;
             if(callbackFunc_exit) callbackFunc_exit();
-            return;
+            return 1;
         }
         if(al_event.type == ALLEGRO_EVENT_DISPLAY_RESIZE) {
             ImGui_ImplAllegro5_InvalidateDeviceObjects();
@@ -111,6 +111,7 @@ void GUINC::lazyimgui::newFrame() {
 
     __running = true;
     __frameStarted = true;
+    return 0;
 }
 void GUINC::lazyimgui::endFrame() {
     if(!__init)         throw std::runtime_error("ERROR: newFrame called when library hasn't been initialised.");

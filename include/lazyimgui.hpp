@@ -42,6 +42,8 @@ namespace GUINC {
     inline ImVec2 win_dim{DEFAULT_WIN_WIDTH, DEFAULT_WIN_HEIGHT};
     inline ImVec2 win_dim_minimum{480, 640};
 
+    inline std::string window_label{"LazyImGUI Window"};
+
     
     using uDefType_callbackFunc_resize = std::function<void(ImVec2)>;
 
@@ -73,7 +75,7 @@ namespace GUINC {
     
         bool init();
         
-        void newFrame();
+        int newFrame();
         void endFrame();
 
         const bool running();
