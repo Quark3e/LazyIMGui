@@ -2,6 +2,9 @@
 
 A lazy method to add a simple display to a C++ project.
 
+For detailed Windows 11 and Debian/ChromeOS build, install, and consumer
+instructions, see [INSTALL.md](INSTALL.md).
+
 ## Build and install
 
 LazyIMGui vendors Dear ImGui and uses Allegro 5.
