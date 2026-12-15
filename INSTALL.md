@@ -8,9 +8,9 @@ target `lazyimgui::lazyimgui`.
 
 - CMake 3.14 or newer.
 - A C++17 compiler.
-- Allegro 5 core and primitives development files.
+- Allegro 5 core, primitives, and image addon development files.
 - On Unix, pkg-config modules named `allegro-5` and
-  `allegro_primitives-5`.
+  `allegro_primitives-5` and `allegro_image-5`.
 - On Windows, Visual Studio 2022 with the **Desktop development with C++**
   workload, a Windows SDK, and vcpkg (recommended).
 
@@ -31,7 +31,7 @@ sudo apt install build-essential cmake pkg-config liballegro5-dev
 Check that CMake can discover the Allegro modules:
 
 ```sh
-pkg-config --modversion allegro-5 allegro_primitives-5
+pkg-config --modversion allegro-5 allegro_primitives-5 allegro_image-5
 ```
 
 From the LazyIMGui repository root, build and install to a per-user prefix:

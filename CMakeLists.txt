@@ -25,11 +25,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Allegro CONFIG QUIET)
 if(TARGET Allegro::allegro
-    AND TARGET Allegro::allegro_primitives)
+    AND TARGET Allegro::allegro_primitives
+    AND TARGET Allegro::allegro_image)
     set(LAZYIMGUI_ALLEGRO_DISCOVERY "cmake")
     set(LAZYIMGUI_ALLEGRO_TARGETS
         Allegro::allegro
         Allegro::allegro_primitives
+        Allegro::allegro_image
     )
     if(WIN32 AND TARGET Allegro::allegro_main)
         list(APPEND LAZYIMGUI_ALLEGRO_TARGETS Allegro::allegro_main)
@@ -39,6 +41,7 @@ else()
     pkg_check_modules(ALLEGRO REQUIRED IMPORTED_TARGET
         allegro-5
         allegro_primitives-5
+        allegro_image-5
     )
     set(LAZYIMGUI_ALLEGRO_DISCOVERY "pkgconfig")
     set(LAZYIMGUI_ALLEGRO_TARGETS PkgConfig::ALLEGRO)

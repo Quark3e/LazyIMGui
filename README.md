@@ -11,7 +11,7 @@ LazyIMGui vendors Dear ImGui and uses Allegro 5.
 
 ### Unix
 
-Install the Allegro 5 core and primitives development libraries plus `pkg-config` using your system package manager. CMake will discover Allegro through its pkg-config modules.
+Install the Allegro 5 core, primitives, and image addon development libraries plus `pkg-config` using your system package manager. CMake will discover Allegro through its pkg-config modules.
 
 ```sh
 cmake -S . -B build -DCMAKE_INSTALL_PREFIX="$HOME/.local"

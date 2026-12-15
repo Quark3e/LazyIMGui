@@ -4,7 +4,6 @@
 
 #include "lazyimgui_includes.hpp"
 
-
 #include "Pos2d.hpp"
 
 
@@ -17,6 +16,12 @@
 
 
 namespace GUINC {
+    
+    struct type_fontItem {
+        std::string font_name;
+        std::filesystem::path font_path;
+        ImFont* font_ptr;
+    };
     
     /**
      * @brief Check if a cursor's coordinate position is located within/inside a bounding box with it's opposite corners given
@@ -44,15 +49,19 @@ namespace GUINC {
 
     inline std::string window_label{"LazyImGUI Window"};
 
+    inline int allegro_window_flags{ALLEGRO_RESIZABLE | ALLEGRO_FRAMELESS};
     
     using uDefType_callbackFunc_resize = std::function<void(ImVec2)>;
 
     using uDefType_callbackFunc_exit = std::function<void()>;
 
     class lazyimgui {
-    private:
+    public:
         ALLEGRO_DISPLAY*        __display = nullptr;
         ALLEGRO_EVENT_QUEUE*    __queue;
+
+        bool winResized{true};
+    private:
 
         bool __frameStarted = false;
         bool __init = false;
@@ -88,8 +97,27 @@ namespace GUINC {
         uDefType_callbackFunc_exit callbackFunc_exit;
 
         ImVec4 clear_color = ImVec4(0.20f, 0.20f, 0.2f, 0.88f);
+
+        bool driverLoopFirstIteration{true};
+        
+        size_t loadFont(std::filesystem::path _fontPath, float size_pixels = (0.0f), const ImFontConfig *font_cfg = (const ImFontConfig *)0, const ImWchar *glyph_ranges = (const ImWchar *)0);
+        std::vector<type_fontItem> loadedFonts;
+        size_t selectedFontIdx{std::string::npos};
     };
     
+    inline std::atomic<bool> resize_called{false};
+
+    inline size_t driverLoopCnt = 0;
+    inline size_t driverLoopCntLim = 2;
+
+    #ifdef _WIN32
+
+    // using uDefType_win32ResizeCallback = std::function<bool(ALLEGRO_DISPLAY*, UINT, WPARAM, LPARAM, LRESULT*, void*)>;
+    using uDefType_win32ResizeCallback = bool(*)(ALLEGRO_DISPLAY*, UINT, WPARAM, LPARAM, LRESULT*, void*);
+    // inline uDefType_win32ResizeCallback callback_win32Resize;
+    inline uDefType_win32ResizeCallback callback_win32Resize;
+
+    #endif //_WIN32
      
 
 } // namespace imGUINC

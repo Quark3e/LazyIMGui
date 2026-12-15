@@ -58,9 +58,26 @@ bool GUINC::lazyimgui::init() {
     al_install_keyboard();
     al_install_mouse();
     al_init_primitives_addon();
-    al_set_new_display_flags(ALLEGRO_RESIZABLE);
+    al_init_image_addon();
+    // al_set_new_display_flags(ALLEGRO_RESIZABLE);
+    al_set_new_display_flags(GUINC::allegro_window_flags);
+    al_set_new_display_option(ALLEGRO_VSYNC, 2, ALLEGRO_SUGGEST); // 2 = Force VSync off
     
     this->__display = al_create_display(win_dim.x, win_dim.y);
+    #ifdef _WIN32
+    if(callback_win32Resize) {
+        al_win_add_window_callback(this->__display, callback_win32Resize, nullptr);
+    }
+    // if(callback_win32Resize) {
+    //     al_win_add_window_callback(this->__display,
+    //         [](ALLEGRO_DISPLAY* display, UINT message, WPARAM wparam, LPARAM lparam,
+    //            LRESULT* result, void* userdata) -> bool {
+    //             auto& callback = *static_cast<GUINC::uDefType_win32ResizeCallback*>(userdata);
+    //             return callback(display, message, wparam, lparam, result, nullptr);
+    //         },
+    //         &callback_win32Resize);
+    // }
+    #endif
     al_set_window_title(this->__display, window_label.c_str());
     this->__queue = al_create_event_queue();
     al_register_event_source(__queue, al_get_display_event_source(__display));
@@ -71,6 +88,8 @@ bool GUINC::lazyimgui::init() {
 
     ImGui::CreateContext();
 
+    loadedFonts.push_back({"ProggyClean.ttf", "", ImGui::GetIO().Fonts->AddFontDefault()});
+    this->selectedFontIdx = 0;
 
     ImGui_ImplAllegro5_Init(__display);
 
@@ -85,6 +104,7 @@ int GUINC::lazyimgui::newFrame() {
     if(__frameStarted)  throw std::runtime_error("ERROR: a frame hasn't been called to end before trying to set a new frame.");
     if(!__running)      throw std::runtime_error("ERROR: the library is not running before newFrame is called. Likely the window has been closed.");
 
+    winResized = false;
     ALLEGRO_EVENT al_event;
     while(al_get_next_event(__queue, &al_event)) {
         ImGui_ImplAllegro5_ProcessEvent(&al_event);
@@ -98,16 +118,38 @@ int GUINC::lazyimgui::newFrame() {
             al_acknowledge_resize(__display);
             ImGui_ImplAllegro5_CreateDeviceObjects();
             win_dim = ImVec2(al_get_display_width(__display), al_get_display_height(__display));
+            winResized = true;
             if(callbackFunc_resize) callbackFunc_resize(win_dim);
         }
     }
+    if(resize_called.load()) {
+        resize_called = false;
+    
+        ImGui_ImplAllegro5_InvalidateDeviceObjects();
+        al_acknowledge_resize(__display);
+        ImGui_ImplAllegro5_CreateDeviceObjects();
+        win_dim = ImVec2(al_get_display_width(__display), al_get_display_height(__display));
+        winResized = true;
+        if(callbackFunc_resize) callbackFunc_resize(win_dim);
+    }
+
 
     ImGui_ImplAllegro5_NewFrame();
+
+    static size_t prevSelectedFontIdx{std::string::npos};
+    if(prevSelectedFontIdx != selectedFontIdx) {
+        ImGui::GetIO().FontDefault = loadedFonts.at(selectedFontIdx).font_ptr;
+        prevSelectedFontIdx = selectedFontIdx;
+    }
+
     ImGui::NewFrame();
+
 
     // ImGui::SetNextWindowSizeConstraints(win_dim, win_dim);
     // ImGui::Begin("Main", NULL, winFlags_main);
     // ImGui::SetWindowPos(ImVec2(0, 0));
+
+    if(winResized && callbackFunc_resize) callbackFunc_resize(win_dim);
 
     __running = true;
     __frameStarted = true;
@@ -116,7 +158,7 @@ int GUINC::lazyimgui::newFrame() {
 void GUINC::lazyimgui::endFrame() {
     if(!__init)         throw std::runtime_error("ERROR: newFrame called when library hasn't been initialised.");
     if(!__frameStarted) throw std::runtime_error("ERROR: a new frame hasn't been started before calling to end it.");
-    if(!__running)      throw std::runtime_error("ERROR: the library is not running before endFrame is called. Likely the window has been closed.");
+    // if(!__running)      throw std::runtime_error("ERROR: the library is not running before endFrame is called. Likely the window has been closed.");
 
     ImGuiIO io = ImGui::GetIO();
     
@@ -150,3 +192,29 @@ void GUINC::lazyimgui::exit() {
     if(callbackFunc_exit) callbackFunc_exit();
     __running = false;
 }
+
+size_t GUINC::lazyimgui::loadFont(std::filesystem::path _fontPath, float size_pixels, const ImFontConfig *font_cfg, const ImWchar *glyph_ranges) {
+    if(!this->__init) throw std::logic_error("cannot call to load fonts without initialising class instance.");
+    if(!std::filesystem::exists(_fontPath)) {
+        throw std::invalid_argument(std::string("invalid _fontPath \"")+_fontPath.u8string()+"\"");
+    }
+    
+    std::string pathStr = _fontPath.string().c_str();
+    ImGuiIO& io = ImGui::GetIO();
+    
+    type_fontItem fontItem;
+    fontItem.font_path = _fontPath;
+    fontItem.font_ptr = io.Fonts->AddFontFromFileTTF(pathStr.c_str(), size_pixels, font_cfg, glyph_ranges);
+
+    size_t slashPos_fw = pathStr.rfind('/');
+    size_t slashPos_bw = pathStr.rfind('\\');
+    if(slashPos_fw==std::string::npos) slashPos_fw = 0;
+    if(slashPos_bw==std::string::npos) slashPos_bw = 0;
+    fontItem.font_name = pathStr.substr((slashPos_bw>slashPos_fw? slashPos_bw : slashPos_fw));
+
+    loadedFonts.push_back(fontItem);
+
+    return loadedFonts.size();
+}
+
+
