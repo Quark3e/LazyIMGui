@@ -65,6 +65,28 @@ bool GUINC::lazyimgui::init() {
     
     this->__display = al_create_display(win_dim.x, win_dim.y);
     #ifdef _WIN32
+    if(GUINC::allegro_window_flags & ALLEGRO_FRAMELESS) {
+        /// Prevent the program window from dissappearing from taskbar when not focused.
+
+        HWND hwnd = al_get_win_window_handle(__display);
+        LONG_PTR ex_style = GetWindowLongPtr(hwnd, GWL_EXSTYLE);
+        
+        // Temporarily hide the window so Windows Shell resets its taskbar state
+        ShowWindow(hwnd, SW_HIDE);
+        
+        // Force taskbar presence even when unfocused, and remove toolwindow flag if set
+        ex_style = (ex_style | WS_EX_APPWINDOW) & ~WS_EX_TOOLWINDOW;
+        SetWindowLongPtr(hwnd, GWL_EXSTYLE, ex_style);
+
+        // Notify Windows of the frame/style change
+        SetWindowPos(hwnd, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
+
+
+        // Re-show the window to trigger taskbar registration immediately
+        ShowWindow(hwnd, SW_SHOW);
+        SetForegroundWindow(hwnd);
+
+    }
     if(callback_win32Resize) {
         al_win_add_window_callback(this->__display, callback_win32Resize, nullptr);
     }
