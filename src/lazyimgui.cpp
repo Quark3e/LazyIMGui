@@ -221,12 +221,13 @@ size_t GUINC::lazyimgui::loadFont(std::filesystem::path _fontPath, float size_pi
         throw std::invalid_argument(std::string("invalid _fontPath \"")+_fontPath.u8string()+"\"");
     }
     
-    std::string pathStr = _fontPath.string().c_str();
+    std::string pathStr = _fontPath.string();
     ImGuiIO& io = ImGui::GetIO();
     
     type_fontItem fontItem;
     fontItem.font_path = _fontPath;
     fontItem.font_ptr = io.Fonts->AddFontFromFileTTF(pathStr.c_str(), size_pixels, font_cfg, glyph_ranges);
+    if(fontItem.font_ptr==nullptr || !fontItem.font_ptr->IsLoaded()) throw std::runtime_error(std::string("invalid font. Failed to load the file \"")+pathStr+"\"");
 
     size_t slashPos_fw = pathStr.rfind('/');
     size_t slashPos_bw = pathStr.rfind('\\');

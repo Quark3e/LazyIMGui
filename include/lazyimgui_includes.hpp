@@ -22,6 +22,7 @@
 
 #include <functional>
 #include <filesystem>
+#include <atomic>
 
 
 #endif // HPP__LIB_INCLUDES_lazyimgui
